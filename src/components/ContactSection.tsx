@@ -199,7 +199,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-lg bg-[#0F172A] text-white text-sm font-semibold hover:bg-[#1E3A5F] disabled:opacity-60 transition-colors"
+            className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-lg bg-[#081426] text-white text-sm font-semibold hover:bg-[#13294B] disabled:opacity-60 transition-colors"
           >
             {submitting ? 'Sending Message...' : 'Submit Inquiry'}
           </button>

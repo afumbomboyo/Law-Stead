@@ -1,15 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   BookOpen,
+  BrainCircuit,
   ChevronDown,
   GraduationCap,
   Home,
+  Info,
+  Lock,
+  LogIn,
   LogOut,
   Mail,
   Menu,
-  Scale,
+  PlayCircle,
   Search,
+  ShieldCheck,
+  Star,
   User as UserIcon,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -53,17 +61,27 @@ import {
   VisitorTrack,
   toAuthIdentifier,
 } from './types';
+import {
+  BrandCrest,
+  FilledInfoIcon,
+  FilledInfoIconLightCutout,
+  FilledMailIcon,
+  HeroJusticeVisual,
+  SolidBookIcon,
+  SolidUsersIcon,
+} from './components/BrandCrest';
 import { CourseCard } from './components/CourseCard';
 import { CourseDetailView } from './components/CourseDetailView';
 import { TutorStudio } from './components/TutorStudio';
 import { TutorRegistrationPage } from './components/TutorRegistrationPage';
 import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
+import { MentorsSection } from './components/MentorsSection';
+import { LawsteadAISection } from './components/LawsteadAISection';
+import { ReviewsSection } from './components/ReviewsSection';
 import { AuthModal } from './components/AuthModal';
 import { SingleSessionModal } from './components/SingleSessionModal';
 import { SEEDED_CATALOG } from './data/seededCatalog';
-
-const HERO_IMAGE_URL = '/src/assets/images/hero_law_library_1794933669409.jpg';
 
 function getTabSessionId(): string {
   const key = 'lawstead_tab_session_id';
@@ -139,7 +157,30 @@ export default function App() {
   const [firestoreCourses, setFirestoreCourses] = useState<Course[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [dockVisitingOpen, setDockVisitingOpen] = useState(false);
+
+  const navigateToCourses = useCallback(() => {
+    setActiveTab('home');
+    setMobileMenuOpen(false);
+    setVisitingMenuOpen(false);
+    setDockVisitingOpen(false);
+    window.setTimeout(() => {
+      document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  }, []);
+
+  const openLoginAction = useCallback(() => {
+    setMobileMenuOpen(false);
+    setVisitingMenuOpen(false);
+    setDockVisitingOpen(false);
+    if (userProfile && sessionConfirmed) {
+      setAccountMenuOpen((prev) => !prev);
+      return;
+    }
+    setAuthModalMode('signin');
+    setAuthError(null);
+    setAuthModalOpen(true);
+  }, [sessionConfirmed, userProfile]);
 
   // Refresh foundational catalog from Express when running full-stack server
   useEffect(() => {
@@ -667,12 +708,12 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#0F172A]">
-      {/* Strict 3-Zone Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-8">
-          {/* Zone 1: Mobile Menu Toggle + Single-line Brand Wordmark */}
-          <div className="flex items-center gap-2 min-w-0">
+    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#041437]">
+      {/* Exact Mockup Dark Navy Header (#031330) */}
+      <header className="sticky top-0 z-40 bg-[#031330] text-white border-b border-[#3A4B69] shadow-sm">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 h-14 lg:h-[84px] flex items-center justify-between gap-2">
+          {/* Left: Mobile Menu Toggle + Brand Crest & Wordmark */}
+          <div className="flex items-center gap-2.5 lg:pr-5 lg:border-r lg:border-white/25 shrink-0 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -681,7 +722,7 @@ export default function App() {
               }}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="md:hidden w-11 h-11 -ml-2 rounded-lg flex items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors shrink-0"
+              className="lg:hidden w-11 h-11 -ml-1.5 rounded-lg flex items-center justify-center text-slate-200 hover:bg-white/10 transition-colors shrink-0"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -691,54 +732,71 @@ export default function App() {
               onClick={() => {
                 setActiveTab('home');
                 setMobileMenuOpen(false);
+                setVisitingMenuOpen(false);
               }}
-              className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 cursor-pointer"
+              className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
             >
-              LAW STEAD
+              <BrandCrest className="w-9 h-9 sm:w-12 sm:h-12 shrink-0" />
+              <div className="leading-none">
+                <span className="block font-sans text-lg sm:text-[25px] font-bold tracking-[0.03em] text-white whitespace-nowrap">
+                  LAWSTEAD
+                </span>
+                <span className="hidden sm:flex items-center gap-1.5 text-[11px] italic font-medium text-slate-200 mt-1 whitespace-nowrap">
+                  <span>Learn</span>
+                  <span className="text-[#ECC268] not-italic">•</span>
+                  <span>Prepare</span>
+                  <span className="text-[#ECC268] not-italic">•</span>
+                  <span>Excel</span>
+                </span>
+              </div>
             </button>
           </div>
 
-          {/* Zone 2: Requested 4 Navigation Links with Functional Icons */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+          {/* Desktop 9-Item Icon-Above-Label Top Nav */}
+          <nav className="hidden lg:flex items-stretch justify-between flex-1 pl-3 xl:pl-5 gap-1 xl:gap-2">
+            {/* 1. HOME */}
             <button
               type="button"
-              onClick={() => setActiveTab('home')}
-              className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 ${
+              onClick={() => {
+                setActiveTab('home');
+                setVisitingMenuOpen(false);
+              }}
+              className={`relative flex flex-col items-center justify-center px-2.5 xl:px-3.5 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'home'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#1E3A5F]'
-                  : 'hover:text-[#0F172A]'
+                  ? 'text-[#ECC268]'
+                  : 'text-white hover:text-[#ECC268]'
               }`}
             >
-              <Home className="w-4 h-4" />
-              Home
+              <Home className="w-[21px] h-[21px] mb-1.5" strokeWidth={2.2} />
+              <span className="text-[11px] font-semibold tracking-wide leading-tight">HOME</span>
+              {activeTab === 'home' && (
+                <span className="absolute bottom-0 left-1 right-1 h-[3px] bg-[#ECC268]" />
+              )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('about')}
-              className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activeTab === 'about'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#1E3A5F]'
-                  : 'hover:text-[#0F172A]'
-              }`}
-            >
-              <Scale className="w-4 h-4" />
-              About Us
-            </button>
-
-            <div className="relative">
+            {/* 2. VISITING AS */}
+            <div className="relative flex items-stretch">
               <button
                 type="button"
-                onClick={() => setVisitingMenuOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 py-1 hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+                onClick={() => {
+                  setVisitingMenuOpen((prev) => !prev);
+                  setAccountMenuOpen(false);
+                }}
+                className={`flex flex-col items-center justify-center px-2 xl:px-3 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  visitorTrack !== 'all' ? 'text-[#ECC268]' : 'text-white hover:text-[#ECC268]'
+                }`}
               >
-                <GraduationCap className="w-4 h-4" />
-                <span>Visiting as: {visitingLabel}</span>
-                <ChevronDown className="w-3.5 h-3.5" />
+                <SolidUsersIcon className="w-[22px] h-[22px] mb-1.5" />
+                <span className="text-[11px] font-semibold tracking-wide leading-tight">
+                  VISITING AS
+                </span>
               </button>
 
               {visitingMenuOpen && (
-                <div className="absolute left-0 mt-2 w-60 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50">
+                <div className="absolute left-0 top-full mt-1.5 w-64 bg-white text-[#041437] border border-slate-200 rounded-xl shadow-xl py-1.5 z-50">
+                  <div className="px-4 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                    Visiting as: {visitingLabel}
+                  </div>
                   <button
                     type="button"
                     onClick={() => {
@@ -746,8 +804,8 @@ export default function App() {
                       setVisitingMenuOpen(false);
                       setActiveTab('home');
                     }}
-                    className={`w-full text-left px-4 py-2 text-sm hover:bg-slate-50 ${
-                      visitorTrack === 'university' ? 'font-semibold text-[#0F172A]' : 'text-slate-700'
+                    className={`w-full text-left px-4 py-2 text-xs hover:bg-slate-50 ${
+                      visitorTrack === 'university' ? 'font-bold text-[#041437] bg-amber-50/70' : 'text-slate-700'
                     }`}
                   >
                     University Student (University Law)
@@ -759,8 +817,8 @@ export default function App() {
                       setVisitingMenuOpen(false);
                       setActiveTab('home');
                     }}
-                    className={`w-full text-left px-4 py-2 text-sm hover:bg-slate-50 ${
-                      visitorTrack === 'law_school' ? 'font-semibold text-[#0F172A]' : 'text-slate-700'
+                    className={`w-full text-left px-4 py-2 text-xs hover:bg-slate-50 ${
+                      visitorTrack === 'law_school' ? 'font-bold text-[#041437] bg-amber-50/70' : 'text-slate-700'
                     }`}
                   >
                     Law School Student (Law School)
@@ -772,8 +830,8 @@ export default function App() {
                       setVisitingMenuOpen(false);
                       setActiveTab('home');
                     }}
-                    className={`w-full text-left px-4 py-2 text-sm hover:bg-slate-50 ${
-                      visitorTrack === 'all' ? 'font-semibold text-[#0F172A]' : 'text-slate-700'
+                    className={`w-full text-left px-4 py-2 text-xs hover:bg-slate-50 ${
+                      visitorTrack === 'all' ? 'font-bold text-[#041437] bg-amber-50/70' : 'text-slate-700'
                     }`}
                   >
                     All Legal Sections
@@ -782,22 +840,193 @@ export default function App() {
               )}
             </div>
 
+            {/* 3. LOG IN / ACCOUNT */}
+            <div className="relative flex items-stretch">
+              <button
+                type="button"
+                onClick={openLoginAction}
+                className={`flex flex-col items-center justify-center px-2 xl:px-3 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  userProfile && sessionConfirmed ? 'text-[#ECC268]' : 'text-white hover:text-[#ECC268]'
+                }`}
+              >
+                {userProfile && sessionConfirmed ? (
+                  <UserIcon className="w-[21px] h-[21px] mb-1.5" strokeWidth={2.2} />
+                ) : (
+                  <LogIn className="w-[21px] h-[21px] mb-1.5" strokeWidth={2.2} />
+                )}
+                <span className="text-[11px] font-semibold tracking-wide leading-tight max-w-[82px] truncate">
+                  {userProfile && sessionConfirmed ? userProfile.displayName.split(' ')[0].toUpperCase() : 'LOG IN'}
+                </span>
+              </button>
+
+              {userProfile && sessionConfirmed && accountMenuOpen && (
+                <div className="absolute right-0 top-full mt-1.5 w-56 bg-white text-[#041437] border border-slate-200 rounded-xl shadow-xl py-1.5 z-50">
+                  <div className="px-4 py-2 border-b border-slate-100">
+                    <p className="text-xs font-semibold text-[#041437] truncate">
+                      {userProfile.displayName}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {userProfile.track === 'university' ? 'University Law' : 'Law School'}
+                    </p>
+                  </div>
+                  {userProfile.role === 'tutor' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setActiveTab('tutor_studio');
+                      }}
+                      className="w-full text-left px-4 py-2 text-xs font-semibold text-[#13294B] hover:bg-slate-50"
+                    >
+                      Tutor Studio
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      setActiveTab('my_learning');
+                    }}
+                    className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"
+                  >
+                    My Learning ({enrollments.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleSignOut()}
+                    className="w-full text-left px-4 py-2 text-xs text-red-700 hover:bg-red-50 inline-flex items-center gap-2 border-t border-slate-100 mt-1 pt-2"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* 4. OUR COURSES */}
             <button
               type="button"
-              onClick={() => setActiveTab('contact')}
-              className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activeTab === 'contact'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#1E3A5F]'
-                  : 'hover:text-[#0F172A]'
+              onClick={navigateToCourses}
+              className={`relative flex flex-col items-center justify-center px-2 xl:px-3 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'course' ? 'text-[#ECC268]' : 'text-white hover:text-[#ECC268]'
               }`}
             >
-              <Mail className="w-4 h-4" />
-              Contact Us
+              <SolidBookIcon className="w-[21px] h-[21px] mb-1" />
+              <span className="text-[10.5px] font-semibold tracking-wide leading-[1.15] text-center">
+                OUR
+                <br />
+                COURSES
+              </span>
+              {activeTab === 'course' && (
+                <span className="absolute bottom-0 left-1 right-1 h-[3px] bg-[#ECC268]" />
+              )}
+            </button>
+
+            {/* 5. LAWSTEAD MENTORS */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('mentors');
+                setVisitingMenuOpen(false);
+              }}
+              className={`relative flex flex-col items-center justify-center px-2 xl:px-3 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'mentors' ? 'text-[#ECC268]' : 'text-white hover:text-[#ECC268]'
+              }`}
+            >
+              <SolidUsersIcon className="w-[22px] h-[22px] mb-1" />
+              <span className="text-[10.5px] font-semibold tracking-wide leading-[1.15] text-center">
+                LAWSTEAD
+                <br />
+                MENTORS
+              </span>
+              {activeTab === 'mentors' && (
+                <span className="absolute bottom-0 left-1 right-1 h-[3px] bg-[#ECC268]" />
+              )}
+            </button>
+
+            {/* 6. LAWSTEAD A.I */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('ai');
+                setVisitingMenuOpen(false);
+              }}
+              className={`relative flex flex-col items-center justify-center px-2 xl:px-3 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'ai' ? 'text-[#ECC268]' : 'text-white hover:text-[#ECC268]'
+              }`}
+            >
+              <BrainCircuit className="w-[21px] h-[21px] mb-1" strokeWidth={1.8} />
+              <span className="text-[10.5px] font-semibold tracking-wide leading-[1.15] text-center">
+                LAWSTEAD
+                <br />
+                A.I
+              </span>
+              {activeTab === 'ai' && (
+                <span className="absolute bottom-0 left-1 right-1 h-[3px] bg-[#ECC268]" />
+              )}
+            </button>
+
+            {/* 7. ABOUT US */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('about');
+                setVisitingMenuOpen(false);
+              }}
+              className={`relative flex flex-col items-center justify-center px-2 xl:px-3 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'about' ? 'text-[#ECC268]' : 'text-white hover:text-[#ECC268]'
+              }`}
+            >
+              <FilledInfoIcon className="w-[21px] h-[21px] mb-1.5" />
+              <span className="text-[11px] font-semibold tracking-wide leading-tight">ABOUT US</span>
+              {activeTab === 'about' && (
+                <span className="absolute bottom-0 left-1 right-1 h-[3px] bg-[#ECC268]" />
+              )}
+            </button>
+
+            {/* 8. RATINGS AND REVIEWS */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('reviews');
+                setVisitingMenuOpen(false);
+              }}
+              className={`relative flex flex-col items-center justify-center px-2 xl:px-3 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'reviews' ? 'text-[#ECC268]' : 'text-white hover:text-[#ECC268]'
+              }`}
+            >
+              <Star className="w-[21px] h-[21px] mb-1 fill-current" />
+              <span className="text-[10.5px] font-semibold tracking-wide leading-[1.15] text-center">
+                RATINGS AND
+                <br />
+                REVIEWS
+              </span>
+              {activeTab === 'reviews' && (
+                <span className="absolute bottom-0 left-1 right-1 h-[3px] bg-[#ECC268]" />
+              )}
+            </button>
+
+            {/* 9. CONTACT US */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('contact');
+                setVisitingMenuOpen(false);
+              }}
+              className={`relative flex flex-col items-center justify-center px-2 xl:px-3 py-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'contact' ? 'text-[#ECC268]' : 'text-white hover:text-[#ECC268]'
+              }`}
+            >
+              <FilledMailIcon className="w-[22px] h-[22px] mb-1.5" />
+              <span className="text-[11px] font-semibold tracking-wide leading-tight">CONTACT US</span>
+              {activeTab === 'contact' && (
+                <span className="absolute bottom-0 left-1 right-1 h-[3px] bg-[#ECC268]" />
+              )}
             </button>
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
-          <div className="relative shrink-0">
+          {/* Mobile Right Quick Auth Button */}
+          <div className="lg:hidden relative shrink-0">
             {userProfile && sessionConfirmed ? (
               <div>
                 <button
@@ -806,17 +1035,17 @@ export default function App() {
                     setAccountMenuOpen((prev) => !prev);
                     setMobileMenuOpen(false);
                   }}
-                  className="inline-flex items-center gap-2 min-h-[40px] md:min-h-0 px-3 sm:px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E3A5F] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-semibold text-[#081426] bg-[#EBC05A] rounded-lg hover:bg-[#f2cc6f] transition-colors whitespace-nowrap shrink-0"
                 >
                   <UserIcon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="max-w-[96px] sm:max-w-[140px] truncate">{userProfile.displayName}</span>
+                  <span className="max-w-[90px] truncate">{userProfile.displayName}</span>
                   <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                 </button>
 
                 {accountMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50">
+                  <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white text-[#081426] border border-slate-200 rounded-xl shadow-xl py-1.5 z-50">
                     <div className="px-4 py-2 border-b border-slate-100">
-                      <p className="text-xs font-semibold text-slate-900 truncate">
+                      <p className="text-xs font-semibold text-[#081426] truncate">
                         {userProfile.displayName}
                       </p>
                       <p className="text-[11px] text-slate-500">
@@ -830,7 +1059,7 @@ export default function App() {
                           setAccountMenuOpen(false);
                           setActiveTab('tutor_studio');
                         }}
-                        className="w-full min-h-[44px] sm:min-h-0 text-left px-4 py-2 text-sm font-medium text-[#1E3A5F] hover:bg-slate-50"
+                        className="w-full min-h-[44px] text-left px-4 py-2 text-sm font-medium text-[#13294B] hover:bg-slate-50"
                       >
                         Tutor Studio
                       </button>
@@ -841,14 +1070,14 @@ export default function App() {
                         setAccountMenuOpen(false);
                         setActiveTab('my_learning');
                       }}
-                      className="w-full min-h-[44px] sm:min-h-0 text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                      className="w-full min-h-[44px] text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
                     >
                       My Learning ({enrollments.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleSignOut()}
-                      className="w-full min-h-[44px] sm:min-h-0 text-left px-4 py-2 text-sm text-red-700 hover:bg-red-50 inline-flex items-center gap-2 border-t border-slate-100 mt-1 pt-2"
+                      className="w-full min-h-[44px] text-left px-4 py-2 text-sm text-red-700 hover:bg-red-50 inline-flex items-center gap-2 border-t border-slate-100 mt-1 pt-2"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       Sign Out
@@ -859,58 +1088,62 @@ export default function App() {
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setAuthModalMode('signin');
-                  setAuthError(null);
-                  setAuthModalOpen(true);
-                }}
-                className="min-h-[40px] md:min-h-0 px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E3A5F] transition-colors whitespace-nowrap shrink-0"
+                onClick={openLoginAction}
+                className="min-h-[40px] px-3.5 py-1.5 text-xs font-bold text-[#081426] bg-[#EBC05A] rounded-lg hover:bg-[#f2cc6f] transition-colors whitespace-nowrap shrink-0"
               >
-                Sign In
+                Log In
               </button>
             )}
           </div>
         </div>
 
-        {/* Collapsible Mobile Drawer (only shown when toggled) */}
+        {/* Collapsible Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 max-h-[calc(100vh-3.5rem)] overflow-y-auto">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('home');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full min-h-[44px] px-3 rounded-lg flex items-center gap-2.5 text-sm font-medium transition-colors ${
-                activeTab === 'home'
-                  ? 'bg-slate-100 text-[#0F172A] font-semibold'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <Home className="w-4 h-4 shrink-0" />
-              Home
-            </button>
+          <div className="lg:hidden border-t border-[#162B4D] bg-[#0B1B34] text-white px-4 py-3 space-y-1 max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+            {(
+              [
+                { id: 'home', label: 'Home', icon: Home },
+                { id: 'mentors', label: 'LAWSTEAD Mentors', icon: Users },
+                { id: 'ai', label: 'LAWSTEAD A.I', icon: BrainCircuit },
+                { id: 'about', label: 'About Us', icon: Info },
+                { id: 'reviews', label: 'Ratings and Reviews', icon: Star },
+                { id: 'contact', label: 'Contact Us', icon: Mail },
+              ] as const
+            ).map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full min-h-[44px] px-3 rounded-lg flex items-center gap-2.5 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[#162D52] text-[#EBC05A] font-semibold'
+                      : 'text-slate-200 hover:bg-white/10'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {item.label}
+                </button>
+              );
+            })}
 
             <button
               type="button"
-              onClick={() => {
-                setActiveTab('about');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full min-h-[44px] px-3 rounded-lg flex items-center gap-2.5 text-sm font-medium transition-colors ${
-                activeTab === 'about'
-                  ? 'bg-slate-100 text-[#0F172A] font-semibold'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
+              onClick={navigateToCourses}
+              className="w-full min-h-[44px] px-3 rounded-lg flex items-center gap-2.5 text-sm font-medium text-slate-200 hover:bg-white/10"
             >
-              <Scale className="w-4 h-4 shrink-0" />
-              About Us
+              <BookOpen className="w-4 h-4 shrink-0" />
+              Our Courses
             </button>
 
-            <div className="pt-2 pb-1 px-3 border-t border-slate-100">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1.5">
-                <GraduationCap className="w-3.5 h-3.5" />
+            <div className="pt-2 pb-1 px-3 border-t border-white/10">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 mb-1.5">
+                <Users className="w-3.5 h-3.5 text-[#EBC05A]" />
                 <span>Visiting as</span>
               </div>
               <div className="space-y-1">
@@ -923,8 +1156,8 @@ export default function App() {
                   }}
                   className={`w-full min-h-[40px] px-3 rounded-lg text-left text-xs transition-colors ${
                     visitorTrack === 'all'
-                      ? 'bg-[#0F172A] text-white font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#EBC05A] text-[#081426] font-bold'
+                      : 'text-slate-200 hover:bg-white/10'
                   }`}
                 >
                   All Legal Sections
@@ -938,8 +1171,8 @@ export default function App() {
                   }}
                   className={`w-full min-h-[40px] px-3 rounded-lg text-left text-xs transition-colors ${
                     visitorTrack === 'university'
-                      ? 'bg-[#0F172A] text-white font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#EBC05A] text-[#081426] font-bold'
+                      : 'text-slate-200 hover:bg-white/10'
                   }`}
                 >
                   University Student (University Law)
@@ -953,30 +1186,14 @@ export default function App() {
                   }}
                   className={`w-full min-h-[40px] px-3 rounded-lg text-left text-xs transition-colors ${
                     visitorTrack === 'law_school'
-                      ? 'bg-[#0F172A] text-white font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#EBC05A] text-[#081426] font-bold'
+                      : 'text-slate-200 hover:bg-white/10'
                   }`}
                 >
                   Law School Student (Law School)
                 </button>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('contact');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full min-h-[44px] px-3 rounded-lg flex items-center gap-2.5 text-sm font-medium border-t border-slate-100 pt-2 transition-colors ${
-                activeTab === 'contact'
-                  ? 'bg-slate-100 text-[#0F172A] font-semibold'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <Mail className="w-4 h-4 shrink-0" />
-              Contact Us
-            </button>
           </div>
         )}
       </header>
@@ -984,103 +1201,316 @@ export default function App() {
       <main className="flex-1">
         {activeTab === 'home' && (
           <>
-            {/* Hero 2-Column Split */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-6 sm:pt-10 sm:pb-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-stretch">
-                <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 sm:gap-8">
-                  <div className="space-y-3 sm:space-y-4">
-                    <p className="text-xs font-medium text-[#1E3A5F]">
-                      University Law &amp; Law School Marketplace
+            {/* Full 100vh Landing Stage: Full-Bleed Background Extending Past Bottom Nav */}
+            <section className="relative bg-[#041437] text-white min-h-[calc(100dvh-3.5rem)] lg:min-h-[calc(100dvh-84px)] flex flex-col justify-between overflow-hidden">
+              {/* Full-Bleed Background Layer extending all the way to the bottom edge of the bottom nav */}
+              <HeroJusticeVisual />
+
+              {/* Hero Content Area */}
+              <div className="relative z-10 flex-1 flex items-center">
+                <div className="w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-6 sm:pt-12 lg:py-12">
+                  <div className="w-full lg:w-[46%] flex flex-col justify-center">
+                    <p className="text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-tight drop-shadow-xs">
+                      Welcome to
                     </p>
-                    <h1 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-semibold text-slate-900 leading-[1.15] text-balance">
-                      Structured Legal Lectures from Practicing Counsel and Faculty
+                    <h1 className="font-sans text-5xl sm:text-6xl lg:text-[74px] font-extrabold tracking-[0.02em] text-[#ECC268] leading-[0.98] mt-1 drop-shadow-xs">
+                      LAWSTEAD
                     </h1>
-                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                      Watch complimentary course introduction videos across University Law and Law School curricula, enroll in full modules, and stream lessons securely without file downloads.
+                    <p className="text-lg sm:text-2xl lg:text-[24px] italic font-medium text-white leading-[1.35] mt-3 sm:mt-4">
+                      Your Smart. Simple. Complete
+                      <br className="hidden sm:inline" /> Law School Companion.
                     </p>
-                  </div>
+                    <p className="flex items-center gap-3 text-base sm:text-lg lg:text-[20px] font-medium text-white mt-3.5 sm:mt-5">
+                      <span>Learn</span>
+                      <span className="text-[#ECC268]">•</span>
+                      <span>Prepare</span>
+                      <span className="text-[#ECC268]">•</span>
+                      <span>Excel</span>
+                    </p>
 
-                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
-                    <a
-                      href="#catalog"
-                      className="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#0F172A] text-white text-sm font-semibold hover:bg-[#1E3A5F] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      Explore Courses
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('about')}
-                      className="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg border border-slate-200 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
-                    >
-                      About LAW STEAD
-                    </button>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 h-56 sm:h-72 lg:h-auto lg:min-h-[280px]">
-                  {!heroImgFailed ? (
-                    <img
-                      src={HERO_IMAGE_URL}
-                      alt="LAW STEAD University Law Library and Moot Courtroom"
-                      referrerPolicy="no-referrer"
-                      onError={() => setHeroImgFailed(true)}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-[#0F172A] to-[#1E3A5F] flex flex-col items-center justify-center p-8 sm:p-10 text-white text-center">
-                      <Scale className="w-10 h-10 text-amber-300 mb-3" />
-                      <p className="font-display text-2xl font-semibold">LAW STEAD</p>
+                    <div className="pt-5 sm:pt-7">
+                      <button
+                        type="button"
+                        onClick={navigateToCourses}
+                        className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-[#F0BB5D] text-[#041437] text-base font-bold hover:bg-[#f6ca77] shadow-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <span>Get Started</span>
+                        <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                      </button>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
 
-              {/* 4-Column Summary Strip Below Hero Split */}
-              <div className="mt-5 sm:mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-                  <p className="text-[11px] sm:text-xs text-slate-500">Section 01</p>
-                  <p className="text-sm sm:text-base font-semibold text-slate-900 mt-1">University Law</p>
-                  <p className="text-xs text-slate-600 mt-1 font-mono-tabular">
-                    {universityCourses.length} Available Courses
-                  </p>
-                </div>
-                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-                  <p className="text-[11px] sm:text-xs text-slate-500">Section 02</p>
-                  <p className="text-sm sm:text-base font-semibold text-slate-900 mt-1">Law School</p>
-                  <p className="text-xs text-slate-600 mt-1 font-mono-tabular">
-                    {lawSchoolCourses.length} Bar Practice Courses
-                  </p>
-                </div>
-                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-                  <p className="text-[11px] sm:text-xs text-slate-500">Course Previews</p>
-                  <p className="text-sm sm:text-base font-semibold text-slate-900 mt-1">Free Intro Videos</p>
-                  <p className="text-xs text-slate-600 mt-1">
-                    Preview Lesson 1 before buying
-                  </p>
-                </div>
-                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-                  <p className="text-[11px] sm:text-xs text-slate-500">Security Guarantee</p>
-                  <p className="text-sm sm:text-base font-semibold text-slate-900 mt-1">Single-Login Stream</p>
-                  <p className="text-xs text-slate-600 mt-1">
-                    Non-downloadable playback
-                  </p>
+              {/* Bottom White Rounded Quick-Nav Dock Anchored Over the Bottom of the Background Image */}
+              <div className="relative z-20 w-full max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 pb-3 sm:pb-4 lg:pb-5 pt-2">
+                <div className="bg-white rounded-2xl shadow-[0_12px_32px_rgba(2,10,28,0.45)] border border-slate-200 px-2 py-2 sm:px-3 sm:py-2.5">
+                  <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 lg:divide-x lg:divide-slate-200 items-stretch">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('home')}
+                      className={`min-h-[60px] flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-lg transition-colors cursor-pointer ${
+                        activeTab === 'home'
+                          ? 'bg-[#F3EFE6] text-[#041437]'
+                          : 'text-[#041437] hover:bg-slate-50'
+                      }`}
+                    >
+                      <Home className="w-5 h-5 mb-1.5 text-[#041437]" strokeWidth={2.2} />
+                      <span className="text-[10px] sm:text-[11px] font-bold tracking-wide leading-tight text-center">
+                        HOME
+                      </span>
+                    </button>
+
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setDockVisitingOpen((prev) => !prev)}
+                        className={`w-full min-h-[60px] h-full flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-none transition-colors cursor-pointer ${
+                          visitorTrack !== 'all' ? 'bg-amber-50 text-[#041437]' : 'text-[#041437] hover:bg-slate-50'
+                        }`}
+                      >
+                        <SolidUsersIcon className="w-6 h-6 mb-1 text-[#041437]" />
+                        <span className="text-[10px] sm:text-[11px] font-bold tracking-wide leading-tight text-center">
+                          VISITING AS
+                        </span>
+                      </button>
+                      {dockVisitingOpen && (
+                        <div className="absolute left-0 sm:left-1/2 sm:-translate-x-1/2 bottom-full mb-2 w-60 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVisitorTrack('university');
+                              setDockVisitingOpen(false);
+                              navigateToCourses();
+                            }}
+                            className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium"
+                          >
+                            University Student
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVisitorTrack('law_school');
+                              setDockVisitingOpen(false);
+                              navigateToCourses();
+                            }}
+                            className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium"
+                          >
+                            Law School Student
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVisitorTrack('all');
+                              setDockVisitingOpen(false);
+                              navigateToCourses();
+                            }}
+                            className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium"
+                          >
+                            All Legal Sections
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={openLoginAction}
+                      className="min-h-[60px] flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-none text-[#041437] hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      {userProfile && sessionConfirmed ? (
+                        <UserIcon className="w-5 h-5 mb-1.5 text-[#041437]" strokeWidth={2.2} />
+                      ) : (
+                        <LogIn className="w-5 h-5 mb-1.5 text-[#041437]" strokeWidth={2.2} />
+                      )}
+                      <span className="text-[10px] sm:text-[11px] font-bold tracking-wide leading-tight text-center truncate max-w-full">
+                        {userProfile && sessionConfirmed ? 'ACCOUNT' : 'LOG IN'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={navigateToCourses}
+                      className="min-h-[60px] flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-none text-[#041437] hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      <SolidBookIcon className="w-5 h-5 mb-1 text-[#041437]" />
+                      <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wide leading-[1.12] text-center">
+                        OUR
+                        <br />
+                        COURSES
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('mentors')}
+                      className="min-h-[60px] flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-none text-[#041437] hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      <SolidUsersIcon className="w-6 h-6 mb-1 text-[#041437]" />
+                      <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wide leading-[1.12] text-center">
+                        LAWSTEAD
+                        <br />
+                        MENTORS
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('ai')}
+                      className="min-h-[60px] flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-none text-[#041437] hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      <BrainCircuit className="w-5 h-5 mb-1 text-[#041437]" strokeWidth={1.8} />
+                      <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wide leading-[1.12] text-center">
+                        LAWSTEAD
+                        <br />
+                        A.I
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('about')}
+                      className="min-h-[60px] flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-none text-[#041437] hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      <FilledInfoIconLightCutout className="w-5 h-5 mb-1.5 text-[#041437]" />
+                      <span className="text-[10px] sm:text-[11px] font-bold tracking-wide leading-tight text-center">
+                        ABOUT US
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('reviews')}
+                      className="min-h-[60px] flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-none text-[#041437] hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      <Star className="w-5 h-5 mb-1 text-[#041437] fill-current" />
+                      <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wide leading-[1.12] text-center">
+                        RATINGS AND
+                        <br />
+                        REVIEWS
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('contact')}
+                      className="min-h-[60px] flex flex-col items-center justify-center px-1.5 py-2 rounded-xl lg:rounded-none text-[#041437] hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      <FilledMailIcon className="w-5 h-5 mb-1.5 text-[#041437]" />
+                      <span className="text-[10px] sm:text-[11px] font-bold tracking-wide leading-tight text-center">
+                        CONTACT US
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </section>
 
-            {/* Interactive Visiting As Toolbar + Dual Sections */}
-            <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10 sm:space-y-12">
-              <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
-                  <span className="text-xs font-semibold text-slate-700 shrink-0">Visiting as:</span>
-                  <div className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-full sm:w-auto">
+            {/* Below-Hero Editorial Highlights Strip */}
+            <section className="bg-white border-b border-slate-200/80">
+              <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVisitorTrack('university');
+                      navigateToCourses();
+                    }}
+                    className="group text-left bg-[#F9F8F5] hover:bg-[#041437] border border-slate-200 hover:border-[#041437] rounded-2xl p-5 transition-all duration-200 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="w-10 h-10 rounded-xl bg-[#041437] group-hover:bg-[#ECC268] text-[#ECC268] group-hover:text-[#041437] flex items-center justify-center transition-colors">
+                        <BookOpen className="w-5 h-5" />
+                      </span>
+                      <span className="font-mono-tabular text-xs font-semibold text-[#B68222] group-hover:text-[#ECC268]">
+                        01
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-[#041437] group-hover:text-white mt-4">
+                      University Law
+                    </h3>
+                    <p className="text-xs text-slate-600 group-hover:text-slate-300 mt-1 font-mono-tabular">
+                      {universityCourses.length} LL.B. Modules Available
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVisitorTrack('law_school');
+                      navigateToCourses();
+                    }}
+                    className="group text-left bg-[#F9F8F5] hover:bg-[#041437] border border-slate-200 hover:border-[#041437] rounded-2xl p-5 transition-all duration-200 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="w-10 h-10 rounded-xl bg-[#041437] group-hover:bg-[#ECC268] text-[#ECC268] group-hover:text-[#041437] flex items-center justify-center transition-colors">
+                        <GraduationCap className="w-5 h-5" />
+                      </span>
+                      <span className="font-mono-tabular text-xs font-semibold text-[#B68222] group-hover:text-[#ECC268]">
+                        02
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-[#041437] group-hover:text-white mt-4">
+                      Law School
+                    </h3>
+                    <p className="text-xs text-slate-600 group-hover:text-slate-300 mt-1 font-mono-tabular">
+                      {lawSchoolCourses.length} Bar Finals Courses
+                    </p>
+                  </button>
+
+                  <div className="bg-[#F9F8F5] border border-slate-200 rounded-2xl p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="w-10 h-10 rounded-xl bg-[#041437] text-[#ECC268] flex items-center justify-center">
+                        <PlayCircle className="w-5 h-5" />
+                      </span>
+                      <span className="font-mono-tabular text-xs font-semibold text-[#B68222]">
+                        FREE
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-[#041437] mt-4">
+                      Intro Previews
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Watch Lesson 1 complimentary before enrolling
+                    </p>
+                  </div>
+
+                  <div className="bg-[#F9F8F5] border border-slate-200 rounded-2xl p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="w-10 h-10 rounded-xl bg-[#041437] text-[#ECC268] flex items-center justify-center">
+                        <ShieldCheck className="w-5 h-5" />
+                      </span>
+                      <span className="font-mono-tabular text-xs font-semibold text-[#B68222]">
+                        1-DEVICE
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-[#041437] mt-4">
+                      Protected Streams
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Non-downloadable playback &amp; single-login lock
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Interactive Course Catalog Sections */}
+            <section id="catalog" className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-10 sm:space-y-14">
+              {/* Structured Filter & Search Control Bar */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#041437] shrink-0">
+                    Visiting as:
+                  </span>
+                  <div className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setVisitorTrack('all')}
-                      className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                         visitorTrack === 'all'
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#041437] text-[#ECC268] shadow-xs'
+                          : 'text-slate-600 hover:text-[#041437]'
                       }`}
                     >
                       All Tracks
@@ -1088,10 +1518,10 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setVisitorTrack('university')}
-                      className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                         visitorTrack === 'university'
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#041437] text-[#ECC268] shadow-xs'
+                          : 'text-slate-600 hover:text-[#041437]'
                       }`}
                     >
                       University Student
@@ -1099,10 +1529,10 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setVisitorTrack('law_school')}
-                      className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      className={`flex-1 sm:flex-initial min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                         visitorTrack === 'law_school'
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-[#041437] text-[#ECC268] shadow-xs'
+                          : 'text-slate-600 hover:text-[#041437]'
                       }`}
                     >
                       Law School Student
@@ -1110,39 +1540,51 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="relative w-full md:w-72">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search courses or tutors..."
-                    className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0F172A]"
-                  />
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
+                  <span className="text-xs font-mono-tabular text-slate-500 whitespace-nowrap">
+                    Showing {filteredCourses.length} course{filteredCourses.length === 1 ? '' : 's'}
+                  </span>
+                  <div className="relative w-full sm:w-72">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search courses, subjects, or tutors..."
+                      className="w-full min-h-[44px] sm:min-h-[40px] pl-9 pr-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-[#F9F8F5] focus:bg-white focus:outline-none focus:border-[#041437]"
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* Section 1: University Law */}
               {(visitorTrack === 'all' || visitorTrack === 'university') && (
-                <div className="space-y-5 sm:space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">Section 01</p>
-                      <h2 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 mt-0.5">
-                        University Law
-                      </h2>
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-[#041437]/10 pb-4">
+                    <div className="flex items-start gap-3.5">
+                      <span className="w-10 h-10 rounded-xl bg-[#041437] text-[#ECC268] font-mono-tabular text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        01
+                      </span>
+                      <div>
+                        <p className="text-[11px] font-bold text-[#B68222] uppercase tracking-widest">
+                          Undergraduate Curriculum
+                        </p>
+                        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#041437] mt-0.5">
+                          University Law
+                        </h2>
+                      </div>
                     </div>
-                    <p className="text-sm text-slate-600">
-                      Foundational LL.B. modules and academic case analysis
+                    <p className="text-sm text-slate-600 max-w-md sm:text-right">
+                      Foundational LL.B. modules, doctrinal mastery, and academic problem-question walkthroughs
                     </p>
                   </div>
 
                   {universityCourses.length === 0 ? (
-                    <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 text-sm text-slate-500">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 text-sm text-slate-500">
                       No University Law courses match your current search.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {universityCourses.map((course) => (
                         <CourseCard
                           key={course.id}
@@ -1158,25 +1600,32 @@ export default function App() {
 
               {/* Section 2: Law School */}
               {(visitorTrack === 'all' || visitorTrack === 'law_school') && (
-                <div className="space-y-5 sm:space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">Section 02</p>
-                      <h2 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 mt-0.5">
-                        Law School
-                      </h2>
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-[#041437]/10 pb-4">
+                    <div className="flex items-start gap-3.5">
+                      <span className="w-10 h-10 rounded-xl bg-[#041437] text-[#ECC268] font-mono-tabular text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        02
+                      </span>
+                      <div>
+                        <p className="text-[11px] font-bold text-[#B68222] uppercase tracking-widest">
+                          Vocational Bar Preparation
+                        </p>
+                        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#041437] mt-0.5">
+                          Law School
+                        </h2>
+                      </div>
                     </div>
-                    <p className="text-sm text-slate-600">
-                      Bar finals, litigation drafting, and vocational practice
+                    <p className="text-sm text-slate-600 max-w-md sm:text-right">
+                      Bar finals readiness, courtroom drafting, corporate practice, and ethical advocacy
                     </p>
                   </div>
 
                   {lawSchoolCourses.length === 0 ? (
-                    <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 text-sm text-slate-500">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 text-sm text-slate-500">
                       No Law School courses match your current search.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {lawSchoolCourses.map((course) => (
                         <CourseCard
                           key={course.id}
@@ -1189,6 +1638,113 @@ export default function App() {
                   )}
                 </div>
               )}
+            </section>
+
+            {/* LAWSTEAD Study Suite & Platform Integrity Band */}
+            <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+              <div className="bg-gradient-to-br from-[#031330] via-[#041437] to-[#0E2447] text-white rounded-3xl p-6 sm:p-10 border border-[#1E3B68] space-y-8">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-6">
+                  <div className="space-y-2 max-w-2xl">
+                    <p className="text-xs font-bold uppercase tracking-widest text-[#ECC268]">
+                      Complete Study Companion
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white">
+                      Everything Built to Keep You Steady for the Bar
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-300 max-w-md">
+                    Pair recorded lectures with verified mentors, AI doctrinal guidance, and peer outcomes.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('mentors');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="group text-left bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#ECC268]/50 rounded-2xl p-6 transition-all cursor-pointer flex flex-col justify-between gap-5"
+                  >
+                    <div className="space-y-3">
+                      <span className="w-10 h-10 rounded-xl bg-[#ECC268] text-[#041437] flex items-center justify-center">
+                        <Users className="w-5 h-5" />
+                      </span>
+                      <h3 className="font-display text-xl font-semibold text-white">
+                        LAWSTEAD Mentors
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Explore profiles of senior law lecturers and practicing litigation counsel teaching across both tracks.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC268]">
+                      Meet Faculty
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('ai');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="group text-left bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#ECC268]/50 rounded-2xl p-6 transition-all cursor-pointer flex flex-col justify-between gap-5"
+                  >
+                    <div className="space-y-3">
+                      <span className="w-10 h-10 rounded-xl bg-[#ECC268] text-[#041437] flex items-center justify-center">
+                        <BrainCircuit className="w-5 h-5" />
+                      </span>
+                      <h3 className="font-display text-xl font-semibold text-white">
+                        LAWSTEAD A.I
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Structure IRAC problem-question outlines, verify statutory procedures, and revise Bar Finals checklists.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC268]">
+                      Launch A.I Study Mode
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('reviews');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="group text-left bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#ECC268]/50 rounded-2xl p-6 transition-all cursor-pointer flex flex-col justify-between gap-5"
+                  >
+                    <div className="space-y-3">
+                      <span className="w-10 h-10 rounded-xl bg-[#ECC268] text-[#041437] flex items-center justify-center">
+                        <Star className="w-5 h-5 fill-current" />
+                      </span>
+                      <h3 className="font-display text-xl font-semibold text-white">
+                        Ratings &amp; Reviews
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Read verified student ratings from University LL.B. and Nigerian Law School candidates.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ECC268]">
+                      Read Student Reviews
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </button>
+                </div>
+
+                <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300 border-t border-white/10">
+                  <span className="inline-flex items-center gap-2 pt-3">
+                    <Lock className="w-3.5 h-3.5 text-[#ECC268]" />
+                    Single-device active login enforcement
+                  </span>
+                  <span className="inline-flex items-center gap-2 pt-3">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#ECC268]" />
+                    Non-downloadable stream protection
+                  </span>
+                </div>
+              </div>
             </section>
           </>
         )}
@@ -1215,14 +1771,14 @@ export default function App() {
             <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
               <div>
                 <p className="text-xs font-medium text-slate-500">Student Library</p>
-                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 mt-1">
+                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#081426] mt-1">
                   My Enrolled Courses
                 </h1>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab('home')}
-                className="min-h-[44px] sm:min-h-0 self-start sm:self-auto inline-flex items-center text-sm font-medium text-[#1E3A5F] hover:text-[#0F172A] whitespace-nowrap"
+                className="min-h-[44px] sm:min-h-0 self-start sm:self-auto inline-flex items-center text-sm font-medium text-[#13294B] hover:text-[#081426] whitespace-nowrap"
               >
                 Browse More Courses
               </button>
@@ -1237,7 +1793,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('home')}
-                  className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-[#1E3A5F]"
+                  className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#081426] text-white text-xs font-semibold hover:bg-[#13294B]"
                 >
                   Explore LAW STEAD Catalog
                 </button>
@@ -1266,11 +1822,31 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'mentors' && (
+          <MentorsSection
+            courses={allCourses}
+            onOpenCourse={openCourse}
+            onExploreTrack={(sec) => {
+              setVisitorTrack(sec);
+              navigateToCourses();
+            }}
+          />
+        )}
+
+        {activeTab === 'ai' && <LawsteadAISection currentTrack={visitorTrack} />}
+
+        {activeTab === 'reviews' && (
+          <ReviewsSection
+            courses={allCourses}
+            defaultReviewerName={userProfile?.displayName || ''}
+          />
+        )}
+
         {activeTab === 'about' && (
           <AboutSection
             onExploreSection={(sec) => {
               setVisitorTrack(sec);
-              setActiveTab('home');
+              navigateToCourses();
             }}
           />
         )}
@@ -1284,21 +1860,26 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 mt-10 sm:mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="space-y-1">
-            <p className="font-display text-sm font-semibold text-slate-900">LAW STEAD</p>
-            <p>University Law &amp; Law School Education · Protected Stream-Only Lectures</p>
+      {/* Deep Navy Footer matching LAWSTEAD Aesthetic */}
+      <footer className="bg-[#031330] text-slate-300 border-t border-[#162B4D] mt-10">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 text-xs">
+          <div className="flex items-center gap-3">
+            <BrandCrest className="w-8 h-8 shrink-0" />
+            <div className="space-y-0.5">
+              <p className="font-sans text-sm font-bold text-white tracking-wide">LAWSTEAD</p>
+              <p className="text-slate-400">
+                University Law &amp; Law School Education · Protected Stream-Only Lectures
+              </p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <button
               type="button"
               onClick={() => {
                 setVisitorTrack('university');
-                setActiveTab('home');
+                navigateToCourses();
               }}
-              className="py-1.5 hover:text-slate-900 transition-colors"
+              className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#ECC268] transition-colors cursor-pointer"
             >
               University Law
             </button>
@@ -1306,23 +1887,44 @@ export default function App() {
               type="button"
               onClick={() => {
                 setVisitorTrack('law_school');
-                setActiveTab('home');
+                navigateToCourses();
               }}
-              className="py-1.5 hover:text-slate-900 transition-colors"
+              className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#ECC268] transition-colors cursor-pointer"
             >
               Law School
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab('mentors')}
+              className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#ECC268] transition-colors cursor-pointer"
+            >
+              Mentors
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ai')}
+              className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#ECC268] transition-colors cursor-pointer"
+            >
+              LAWSTEAD A.I
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('reviews')}
+              className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#ECC268] transition-colors cursor-pointer"
+            >
+              Reviews
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab('about')}
-              className="py-1.5 hover:text-slate-900 transition-colors"
+              className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#ECC268] transition-colors cursor-pointer"
             >
               About Us
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('contact')}
-              className="py-1.5 hover:text-slate-900 transition-colors"
+              className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#ECC268] transition-colors cursor-pointer"
             >
               Contact Us
             </button>

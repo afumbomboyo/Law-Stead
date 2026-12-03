@@ -1,7 +1,16 @@
 export type UserRole = 'student' | 'tutor';
 export type LegalSection = 'university' | 'law_school';
 export type VisitorTrack = 'all' | 'university' | 'law_school';
-export type ActiveTab = 'home' | 'about' | 'contact' | 'course' | 'tutor_studio' | 'my_learning';
+export type ActiveTab =
+  | 'home'
+  | 'about'
+  | 'contact'
+  | 'course'
+  | 'tutor_studio'
+  | 'my_learning'
+  | 'mentors'
+  | 'ai'
+  | 'reviews';
 export type ContactLoginMethod = 'email' | 'phone';
 
 export interface RegistrationIntake {

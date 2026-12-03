@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import dotenv from 'dotenv';
 import express from 'express';
 import multer from 'multer';
+import { GoogleGenAI } from '@google/genai';
 import { SEEDED_CATALOG } from './src/data/seededCatalog.ts';
 
 dotenv.config();
@@ -471,6 +472,75 @@ async function startServer(): Promise<void> {
     fs.writeFileSync(CONTACT_FILE, JSON.stringify(existingMessages, null, 2), 'utf8');
 
     res.json({ ok: true, referenceId: entry.id });
+  });
+
+  // LAWSTEAD A.I legal study assistant (server-side Gemini via @google/genai)
+  app.post('/api/ai/ask', async (req, res) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.status(503).json({
+        error: 'LAWSTEAD A.I is not configured on this server (missing GEMINI_API_KEY).',
+      });
+      return;
+    }
+
+    const { question, track, history } = req.body as {
+      question?: string;
+      track?: string;
+      history?: Array<{ role: 'user' | 'model'; text: string }>;
+    };
+
+    const trimmedQuestion = String(question || '').trim();
+    if (trimmedQuestion.length < 3 || trimmedQuestion.length > 2000) {
+      res.status(400).json({ error: 'Please enter a legal study question between 3 and 2,000 characters.' });
+      return;
+    }
+
+    const trackContext =
+      track === 'law_school'
+        ? 'Nigerian Law School Bar Finals & Vocational Practice (Civil Litigation, Criminal Litigation, Corporate Law Practice, Property Law Practice, Ethics)'
+        : track === 'university'
+        ? 'University Law LL.B. Academic Modules (Constitutional Law, Law of Contract, Torts, Criminal Law, Jurisprudence, Legal Methods)'
+        : 'University Law LL.B. and Law School Bar Practice curricula';
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+
+      const contents = [
+        ...(Array.isArray(history)
+          ? history.slice(-6).map((turn) => ({
+              role: turn.role === 'model' ? 'model' : 'user',
+              parts: [{ text: String(turn.text || '').slice(0, 1500) }],
+            }))
+          : []),
+        {
+          role: 'user',
+          parts: [{ text: trimmedQuestion }],
+        },
+      ];
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents,
+        config: {
+          systemInstruction: `You are LAWSTEAD A.I, an authoritative legal study companion for LAW STEAD students focusing on ${trackContext}. Provide clear, structured academic legal explanations citing key statutory rules, procedural steps, or classic case law principles where applicable. Include a brief educational disclaimer reminding students to verify authorities with their course tutor and current statutes.`,
+        },
+      });
+
+      const answer = response.text?.trim();
+      if (!answer) {
+        res.status(502).json({ error: 'LAWSTEAD A.I returned an empty response. Please try rephrasing.' });
+        return;
+      }
+
+      res.json({ answer });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to reach LAWSTEAD A.I service.';
+      res.status(502).json({ error: message });
+    }
   });
 
   if (process.env.NODE_ENV !== 'production') {
